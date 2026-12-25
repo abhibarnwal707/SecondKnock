@@ -1,0 +1,22 @@
+.env
+.env.*
+!.env.example
+
+# Client pack: contains names, phone numbers and addresses. Never publish.
+data/ndr_events.jsonl
+data/sample_conversations.jsonl
+data/client_brief.md
+data/kickoff_transcript.md
+
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+node_modules/
+frontend/dist/
+test-results/
+playwright-report/
+*.local.*
+.DS_Store
+.taste-skill/

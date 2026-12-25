@@ -1,0 +1,13 @@
+.git
+.env
+.env.*
+.venv
+**/__pycache__
+**/node_modules
+frontend/dist
+data/ndr_events.jsonl
+data/sample_conversations.jsonl
+data/client_brief.md
+data/kickoff_transcript.md
+.pytest_cache
+.ruff_cache

@@ -1,0 +1,24 @@
+# Free plan. The database is Supabase, so none is declared here.
+services:
+  - type: web
+    name: secondknock
+    runtime: docker
+    plan: free
+    region: singapore
+    branch: main
+    healthCheckPath: /healthz
+    envVars:
+      - key: DATABASE_URL # Supabase: Connect > Session pooler
+        sync: false
+      - key: APP_SECRET
+        generateValue: true
+      - key: OPS_PASSWORD
+        sync: false
+      - key: TMS_API_KEY
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: EVAL_HOOKS_ENABLED
+        value: "true"
+      - key: WEBHOOK_SECRET # lets the app ask the TMS to call it when a delivery fails
+        generateValue: true

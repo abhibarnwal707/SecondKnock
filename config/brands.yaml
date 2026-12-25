@@ -1,0 +1,6 @@
+# Defaults apply to every brand. A brand lists only what differs. STOP can never be turned off.
+defaults:
+  tone: friendly
+  languages: [en, hinglish, hi, ta]
+  allowed_actions: [reattempt, address, prepaid, rto]
+brands: {}

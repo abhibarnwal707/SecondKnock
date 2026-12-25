@@ -1,0 +1,48 @@
+@import "@fontsource/ibm-plex-sans/latin-400.css";
+@import "@fontsource/ibm-plex-sans/latin-500.css";
+@import "@fontsource/ibm-plex-sans/latin-600.css";
+@import "@fontsource/ibm-plex-mono/latin-400.css";
+@import "@fontsource/ibm-plex-sans-devanagari/devanagari-400.css";
+@import "@fontsource/noto-sans-tamil/tamil-400.css";
+@import "tailwindcss";
+
+@theme {
+  --color-frame: #eef3f5;
+  --color-sheet: #ffffff;
+  --color-raised: #f4f6f8;
+  --color-active: #e6edf0;
+  --color-line: #e2e6e8;
+  --color-rule: #eff1f2;
+  --color-control: #b9c0c4;
+  --color-ink: #131416;
+  --color-muted: #586063;
+  --color-accent: #1b6c80;
+  --color-accent-pale: #e3f0f3;
+  --color-good: #17603e;
+  --color-good-pale: #dff3e8;
+  --color-bad: #a11d22;
+  --color-bad-pale: #fdebe9;
+  --color-warn: #7d3b0c;
+  --color-warn-pale: #fdf3dc;
+  --font-sans: "IBM Plex Sans", "IBM Plex Sans Devanagari", "Noto Sans Tamil", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+
+html, body, #root { height: 100%; }
+body { background: var(--color-frame); color: var(--color-ink); font-size: 14px; line-height: 1.45; -webkit-font-smoothing: antialiased; }
+button, select, summary { cursor: pointer; }
+button:disabled { cursor: not-allowed; opacity: 0.55; }
+:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+
+@layer components {
+  .btn { @apply inline-flex h-8 items-center justify-center rounded-md border border-control bg-sheet px-3 font-medium whitespace-nowrap hover:bg-raised active:bg-active; }
+  .btn-main { @apply border-ink bg-ink text-white hover:bg-[#2b2e31] active:bg-[#000]; }
+  .field { @apply h-8 w-full min-w-0 rounded-md border border-control bg-sheet px-2.5; }
+  .pill { @apply inline-flex h-5 items-center rounded px-1.5 text-xs font-medium whitespace-nowrap; }
+}
+
+@keyframes typing { 0%, 60%, 100% { opacity: 0.25; } 30% { opacity: 1; } }
+.typing span { animation: typing 1.2s infinite; }
+.typing span:nth-child(2) { animation-delay: 0.15s; }
+.typing span:nth-child(3) { animation-delay: 0.3s; }
+@media (prefers-reduced-motion: reduce) { .typing span { animation: none; opacity: 0.6; } }
