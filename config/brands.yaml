@@ -1,6 +1,14 @@
 # Defaults apply to every brand. A brand lists only what differs. STOP can never be turned off.
+#   tone: friendly | formal
+#   languages: a brand that leaves one out gets English instead
+#   allowed_actions: anything left out goes to the desk
+# The brand entries below are examples. Real ones come from each brand.
 defaults:
   tone: friendly
   languages: [en, hinglish, hi, ta]
   allowed_actions: [reattempt, address, prepaid, rto]
-brands: {}
+brands:
+  Wakefit:
+    tone: formal
+  Plum:
+    tone: formal

@@ -26,7 +26,7 @@ LANDMARK_AFTER = re.compile(
 KEEP_POSITION = re.compile(r"sa+mne|pi+che|peeche|सामने|पीछे|எதிரில்", re.I)
 LEAD = re.compile(
     r"^(?:(?:hi|hello|sorry|please|pls|ok|okay|yes|no|haan|ji|actually|kindly|and|aur|और|மற்றும்|मेरा|माफ़ कीजिए|मैं)[\s,]+)*"
-    r"(?:(?:it is|it's|its|it should be|this is|use|use this|deliver (?:it )?to|send (?:it )?to|change (?:it )?to|update (?:it )?to|i live (?:at|in)|"
+    r"(?:(?:it is|it's|its|it should be|this is|use|use this|deliver (?:it )?to|send (?:it )?to|change (?:it )?to|update (?:it )?to|i live (?:at|in)|(?:mera|hamara|humara|मेरा|हमारा)(?=\s+(?:ghar|makan|flat|house|घर|मकान|फ्लैट))|(?:my|our) (?:flat|house|home|place|door|building)(?: no\\.?| number)? is|"
     r"(?:my |the |mera |full |new |correct |right |sahi |naya |poora |pura |updated |delivery |ghar ka )*(?:address|addr|adress|pata|location)(?: is| hai| should be)?|"
     r"(?:मेरा |सही |नया |पूरा )*पता(?: है)?|(?:சரியான |என் |புதிய |முழு )*முகவரி)\s*[:\-,]?\s*)+", re.I)
 TAIL = re.compile(r"[\s,]*(?:hai|है|hain|please|pls|thanks|thank you|only|sir|madam|bhaiya|ji|ஆகும்)\s*$", re.I)
@@ -131,6 +131,7 @@ def parse(raw: str, expecting: str | None = None, is_other=lambda s: False) -> P
                 continue
             if head:
                 line.append(head)
+            name = re.sub(r"^(?:the|a|an)\s+(?=\w)", "", name, flags=re.I)
             name, found = _split_city(name)
             out.city = found or out.city
             out.landmark = f"{kw[0].upper()}{kw[1:]} {name}" if KEEP_PREPOSITION.match(kw) else name
@@ -141,7 +142,7 @@ def parse(raw: str, expecting: str | None = None, is_other=lambda s: False) -> P
             if (n := re.match(r"^(.*\d\w*)\s+(\D+)$", name)) and re.search(PLACE, n[1], re.I):
                 line.append(n[1].strip())
                 name = n[2].strip()
-            out.landmark = f"{name}{m['kw']}" if KEEP_POSITION.search(m["kw"]) else name
+            out.landmark = f"{name} {m['kw'].strip()}" if KEEP_POSITION.search(m["kw"]) else name
             rest = _clean(seg[m.end():])
             if rest:
                 others.append(rest)

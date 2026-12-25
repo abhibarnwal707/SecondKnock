@@ -19,7 +19,7 @@ from app.config import get_settings
 from app.models import Conversation, Message, Shipment, Tenant
 from app.runtime import runtime
 from app.security import encrypt, key_hash, phone_hash
-from app.services.send import add_event, opted_out, send, send_template
+from app.services.send import add_event, opted_out, send, send_template, tone_for
 from app.tms import outbox
 from app.tms.errors import TmsRejected, TmsUnavailable
 
@@ -169,7 +169,7 @@ async def _apply(conversation_id: str, d: machine.Decision) -> bool:
         conv, ship = await _load(s, conversation_id)
         if d.opt_out:
             # Blocked on our side first, so a TMS failure cannot let another message out.
-            await send(s, conv, ship, machine.text_of(d.replies[0], conv.language), key="opted_out")
+            await send(s, conv, ship, machine.text_of(d.replies[0], conv.language, tone_for(conv, ship)), key="opted_out")
             await outbox.add_opt_out(s, conv, ship)
             conv.state, conv.proposal, conv.needs_human_reason = "opted_out", None, None
             conv.outcome = conv.outcome or "opt_out"
@@ -200,6 +200,6 @@ async def _apply(conversation_id: str, d: machine.Decision) -> bool:
         elif conv.needs_human_reason and conv.state not in ("needs_human",):
             conv.needs_human_reason = None  # the customer answered after all
         for reply in replies:
-            await send(s, conv, ship, machine.text_of(reply, conv.language), key=reply[0])
+            await send(s, conv, ship, machine.text_of(reply, conv.language, tone_for(conv, ship)), key=reply[0])
         await s.commit()
         return bool(d.writes)

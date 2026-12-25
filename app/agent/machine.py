@@ -405,6 +405,8 @@ class Turn:
         only_today = not when.slots and all(d == self.today for d in when.dates)
         if sig.off_topic and only_today and not (sig.refuse or sig.prepaid or sig.want):
             return self.steer_back()
+        if only_today and "?" in self.text and when.dates and not (sig.want or sig.refuse or sig.prepaid or sig.status):
+            return await self.ask_llm(when)  # "today" in a question is often about something else
         if sig.unsure and not when:
             return self.ask("choice", "ask_choice")
         if sig.refuse and not (when.dates and not sig.cancel):
@@ -556,6 +558,9 @@ class Turn:
         if r.slot != "none":  # type: ignore[attr-defined]
             found.slots = [r.slot]  # type: ignore[attr-defined]
         p = self.d.proposal
+        if intent == "opt_out":
+            self.d.opt_out, self.d.proposal, self.d.state = True, None, "opted_out"
+            return self.say("opted_out")
         if p and intent == "confirm":
             return self.confirm()
         if p and intent == "deny":
@@ -593,5 +598,5 @@ async def handle(ctx: Context, text: str) -> Decision:
     return await Turn(ctx, text).run()
 
 
-def text_of(reply: Reply, language: str) -> str:
-    return render(reply[0], language, **reply[1])
+def text_of(reply: Reply, language: str, tone: str = "friendly") -> str:
+    return render(reply[0], language, tone, **reply[1])

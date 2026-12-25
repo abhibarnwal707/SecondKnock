@@ -6,6 +6,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app import clock
 from app.agent.templates import render
+from app.brands import brand
 from app.models import Conversation, Event, Message, OptOut, Shipment
 
 
@@ -34,5 +35,10 @@ async def send(db: AsyncSession, conv: Conversation, ship: Shipment, text: str, 
     return True
 
 
+def tone_for(conv: Conversation, ship: Shipment) -> str:
+    """Test-hook chats always use the standard wording."""
+    return "friendly" if conv.is_eval else brand(ship.brand).tone
+
+
 async def send_template(db: AsyncSession, conv: Conversation, ship: Shipment, key: str, **params) -> bool:
-    return await send(db, conv, ship, render(key, conv.language, **params), key=key)
+    return await send(db, conv, ship, render(key, conv.language, tone_for(conv, ship), **params), key=key)

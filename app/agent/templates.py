@@ -35,6 +35,12 @@ def load() -> dict[str, dict[str, str]]:
     return out
 
 
+@lru_cache
+def load_formal() -> dict[str, dict[str, str]]:
+    """Wording that differs for brands with a formal tone. Anything missing uses the normal text."""
+    return yaml.safe_load((ROOT / "config" / "templates" / "formal.yaml").read_text(encoding="utf-8"))
+
+
 def say_date(d: date, lang: str) -> str:
     base = lang if lang in DAY else "en"
     return f"{DAY[base][d.weekday()]}, {d.day} {MONTH[base][d.month - 1]}"
@@ -48,7 +54,7 @@ def either(items: list[str], lang: str) -> str:
     return ", ".join(items[:-1]) + OR[lang] + items[-1] if len(items) > 1 else "".join(items)
 
 
-def render(key: str, lang: str, **params) -> str:
+def render(key: str, lang: str, tone: str = "friendly", **params) -> str:
     """Dates, slots and lists are given as values and worded here, in the customer's language."""
     words = {}
     for name, value in params.items():
@@ -61,5 +67,6 @@ def render(key: str, lang: str, **params) -> str:
         elif name == "slots":
             value = either([say_slot(x, lang) for x in value], lang)
         words[name] = value
-    said = load()[lang][key].format(**words)
+    text = load_formal().get(lang, {}).get(key) if tone == "formal" else None
+    said = (text or load()[lang][key]).format(**words)
     return said[:1].upper() + said[1:]

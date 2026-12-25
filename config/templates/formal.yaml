@@ -1,0 +1,10 @@
+# Used for brands with `tone: formal`. Hinglish, Hindi and Tamil already use the respectful form, so they share one text.
+en:
+  open_unreachable: "Dear customer, this is the delivery team for {brand}. We attempted to deliver your {item} but were unable to reach you. Do you still wish to receive it, and which day and time would suit you: morning, afternoon or evening? Reply STOP to opt out."
+  open_future: "Dear customer, this is the delivery team for {brand}. You asked us to deliver your {item} later. Which day and time would suit you: morning, afternoon or evening? Reply STOP to opt out."
+  open_address: "Dear customer, this is the delivery team for {brand}. We were unable to find your address to deliver your {item}. Kindly send your house number and street, a landmark and the 6-digit pincode. Reply STOP to opt out."
+  open_address_pincode: "Dear customer, this is the delivery team for {brand}. The pincode for your {item} does not match the address. Kindly send the correct 6-digit pincode, with your house number and street and a landmark. Reply STOP to opt out."
+  open_cod: "Dear customer, this is the delivery team for {brand}. Cash was not ready when we brought your {item}. Would you prefer to pay online, or to choose a day to pay cash? Reply STOP to opt out."
+  open_refused: "Dear customer, this is the delivery team for {brand}. Our courier marked your {item} as refused. Would you like us to deliver it again, or return it? Reply STOP to opt out."
+  reminder: "This is a reminder about your {item} from {brand}. Kindly reply here so that we can help with the delivery."
+  close_polite: "We apologise for the inconvenience. You may reach our team at {ops_contact}."

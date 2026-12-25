@@ -29,13 +29,13 @@ RELATIVE: list[tuple[str, int]] = [
     (r"இன்று|இன்னைக்கு|இன்றைக்கு", 0),
 ]
 DAYS = [
-    [r"mon(?:day)?", "somvar", "somwar", "सोमवार", "திங்கள்", "thingal"],
-    [r"tue(?:s|sday)?", "mangalvar", "mangalwar", "मंगलवार", "செவ்வாய்", "sevvai"],
-    [r"wed(?:nesday)?", "budhvar", "budhwar", "बुधवार", "புதன்", "budhan"],
-    [r"thu(?:rs|rsday)?", "guruvar", "guruwar", "गुरुवार", "गुरूवार", "வியாழன்", "வியாழக்கிழமை"],
-    [r"fri(?:day)?", "shukravar", "shukrawar", "शुक्रवार", "வெள்ளி"],
-    [r"sat(?:urday)?", "shanivar", "shaniwar", "शनिवार", "சனி"],
-    [r"sun(?:day)?", "ravivar", "raviwar", "itvar", "itwar", "रविवार", "इतवार", "ஞாயிறு", "ஞாயிற்று"],
+    [r"mon(?:day)?", "somvar", "somwar", "सोमवार", "திங்கள்", r"thinga(?:l|t)(?:\s?ki[lz]h?amai)?"],
+    [r"tue(?:s|sday)?", "mangalvar", "mangalwar", "मंगलवार", "செவ்வாய்", r"sevvai(?:\s?ki[lz]h?amai)?"],
+    [r"wed(?:nesday)?", "budhvar", "budhwar", "बुधवार", "புதன்", r"bud?h?an(?:\s?ki[lz]h?amai)?"],
+    [r"thu(?:rs|rsday)?", "guruvar", "guruwar", "गुरुवार", "गुरूवार", "வியாழன்", "வியாழக்கிழமை", r"viya[lz]h?a[nk]?(?:\s?ki[lz]h?amai)?"],
+    [r"fri(?:day)?", "shukravar", "shukrawar", "शुक्रवार", "வெள்ளி", r"velli(?:\s?ki[lz]h?amai)?"],
+    [r"sat(?:urday)?", "shanivar", "shaniwar", "शनिवार", "சனி", r"sani(?:\s?ki[lz]h?amai)"],
+    [r"sun(?:day)?", "ravivar", "raviwar", "itvar", "itwar", "रविवार", "इतवार", "ஞாயிறு", "ஞாயிற்று", r"n(?:y|j)a+yi(?:ru|ttru)?(?:\s?ki[lz]h?amai)?"],
 ]
 MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"]
 MONTH = r"(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?|जनवरी|दिसंबर)"
@@ -44,6 +44,17 @@ SLOT_WORDS = {
     "afternoon": W("after ?noons?", "noon", "lunch ?time", "dopahar", "dopeher", "dophar", "dopehar", "दोपहर", "ma[dt]hiyam") + r"|மதியம்|மதிய|பிற்பகல்",
     "evening": W("evenings?", "eve", "tonight", "night", "shaam", "sham", "shyam", "raat", "शाम", "रात", "maalai(?:la|yil)?", "sa+yanga+lam") + r"|மாலை|சாயங்கால|இரவு",
 }
+# Times given relative to something else. Rewritten to a plain slot word before parsing.
+SPOKEN_SLOTS = [
+    (W(r"(?:before|by) (?:noon|lunch|12)(?: ?(?:pm|noon))?", r"first half", r"lunch (?:se|ke) pehle", r"(?:dopahar|khane) (?:se|ke) pehle", r"लंच से पहले", r"दोपहर से पहले", r"खाने से पहले") + r"|மதியத்து?க்கு முன்\S*", " morning "),
+    (W(r"(?:after|post) (?:lunch|noon|12)(?: ?(?:pm|noon))?", r"second half", r"(?:lunch|khane) ke baad", r"लंच के बाद", r"खाने के बाद") + r"|சாப்பாட்டுக்கு (?:பிறகு|அப்புறம்)", " afternoon "),
+    (W(r"after (?:work|office|sunset|school)(?: hours)?", r"office ke baad", r"ऑफ़?िस के बाद", r"दफ्तर के बाद") + r"|(?:ஆபீஸ்|வேலை) முடிந்து", " evening "),
+]
+# "दो बजे", "das baje", "பத்து மணிக்கு": spoken hours become digits.
+HOURS = {1: "ek|एक|ஒரு", 2: "do|दो|இரண்டு|ரெண்டு", 3: "teen|तीन|மூன்று|மூணு", 4: "cha+r|चार|நான்கு|நாலு", 5: "pa+nch|पाँच|पांच|ஐந்து|அஞ்சு", 6: "che?h?|छह|छः|छे|ஆறு", 7: "sa+t|सात|ஏழு",
+         8: "a+th|आठ|எட்டு", 9: "nau|नौ|ஒன்பது", 10: "das|दस|பத்து", 11: "gyara+h?|ग्यारह|பதினொரு|பதினோரு", 12: "ba+ra+h?|बारह|பன்னிரண்டு"}
+UNTIL_BEFORE = re.compile(W("till", "until", "til", "upto", "up to", "before") + r"\W*$", re.I)
+UNTIL_AFTER = re.compile(r"^\W*(?:ko |ki |की |को )?" + W("tak", "तक", "se pehle", "से पहले") + r"|^\S*\s?வரை", re.I)
 ANY_TIME = W("any ?time", "kabhi bhi", "kisi bhi (?:time|samay|waqt)", "whenever", "all day", "whole day", "poora din", "कभी भी", "किसी भी समय") + r"|எப்போது வேண்டுமானாலும்|எப்ப வேணும்னாலும்"
 CLOCK = re.compile(r"(?<![\d/])(\d{1,2})(?:[:.](\d{2}))?\s*(am|pm|a\.m\.|p\.m\.|baje|bje|o'?clock|बजे|மணி)", re.I)
 NEG_AFTER = re.compile(r"^\W*(?:\w+\W+){0,3}?" + W("not", "won't", "wont", "can't", "cant", "cannot", "nahi", "nahin", "nhi", "nai", "mat", "नहीं", "मत", "busy", "vendam", "venam", "mudiyathu") + r"|^[^,.!?]{0,25}(?:வேண்டாம்|முடியாது|இல்லை|இருக்க மாட்டேன்)", re.I)
@@ -150,8 +161,17 @@ def _slot_from_clock(hour: int, unit: str) -> str:
 
 
 def parse_when(text: str, today: date) -> When:
+    for pattern, plain in SPOKEN_SLOTS:
+        text = re.sub(pattern, plain, text, flags=re.I)
+    for hour, names in HOURS.items():
+        text = re.sub(r"(?<![\w\u0900-\u097f\u0b80-\u0bff])(?:" + names + r")\s+(?=baje|bje|बजे|மணி)", f"{hour} ", text, flags=re.I)
     spans = _date_spans(text, today)
-    dates, excluded = _wanted(text, spans)
+    if len({d for _, _, d in spans}) > 1:  # "away till Friday, come Saturday": Friday is not the request
+        firm = [(s, e, d) for s, e, d in spans if not UNTIL_BEFORE.search(text[:s]) and not UNTIL_AFTER.search(text[e:])]
+        wanted_spans = firm or spans
+    else:
+        wanted_spans = spans
+    dates, excluded = _wanted(text, wanted_spans)
     # Hide date phrases, so "day after" cannot be read as part of a time.
     masked = text
     for s, e, _ in spans:
@@ -160,6 +180,14 @@ def parse_when(text: str, today: date) -> When:
     slot_spans = [(m.start(), m.end(), name) for name, p in SLOT_WORDS.items() for m in re.finditer(p, masked, re.I)]
     slot_spans += [(m.start(), m.end(), _slot_from_clock(int(m[1]), m[3])) for m in CLOCK.finditer(masked) if int(m[1]) <= 24]
     slots, _ = _wanted(masked, sorted(slot_spans))
+    if len(dates) > 1 and len(slots) == 1:  # "salary comes tomorrow, bring it Friday evening": the date in the clause with the time
+        start = 0
+        for clause in re.split(r"([,.;!?।\n])", text):
+            here = {d for s, e, d in wanted_spans if start <= s < start + len(clause) and d in dates}
+            if len(here) == 1 and any(start <= s < start + len(clause) for s, _, _ in slot_spans):
+                dates = list(here)
+                break
+            start += len(clause)
     if len(dates) > 1 and re.search(W("instead", "no", "sorry", "actually", "wait", "rather", "nahi", "नहीं") + "|இல்லை|மன்னிக்கவும்", text, re.I):
         dates = dates[-1:]
     if len(slots) > 1 and re.search(W("instead", "no", "sorry", "actually", "wait", "rather", "nahi", "नहीं") + "|இல்லை|மன்னிக்கவும்", text, re.I):
