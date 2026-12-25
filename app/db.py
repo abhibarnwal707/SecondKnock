@@ -24,6 +24,21 @@ def make_engine(raw_url: str, pool_size: int = 5) -> AsyncEngine:
     )
 
 
+def connection_help(raw_url: str, exc: BaseException) -> str:
+    """Explain a failed connection in the deploy log. Never includes the user name or password."""
+    url, _ = async_database_url(raw_url)
+    host = url.host or ""
+    lines = [f"Cannot connect to the database at {host}:{url.port or 5432} ({type(exc).__name__})."]
+    if host.startswith("db.") and host.endswith(".supabase.co"):
+        lines.append("This is Supabase's direct connection, which is IPv6-only. "
+                     "Set DATABASE_URL to the Session pooler URL (host ends in pooler.supabase.com, port 5432).")
+    elif isinstance(exc, OSError):
+        lines.append("The host could not be reached. Check the host and port in DATABASE_URL.")
+    else:
+        lines.append("The server refused the login. Check the user name, password and database in DATABASE_URL.")
+    return "\n".join(lines)
+
+
 _engine: AsyncEngine | None = None
 _factory: async_sessionmaker[AsyncSession] | None = None
 

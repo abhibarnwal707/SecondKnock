@@ -1,9 +1,11 @@
 import asyncio
+import sys
 
 from alembic import context
+from sqlalchemy.exc import DBAPIError
 
 from app.config import get_settings
-from app.db import make_engine
+from app.db import connection_help, make_engine
 from app.models import Base
 
 
@@ -14,7 +16,14 @@ def run(connection) -> None:
 
 
 async def main() -> None:
-    engine = make_engine(get_settings().database_url, 1)
+    url = get_settings().database_url
+    engine = make_engine(url, 1)
+    try:
+        # Check the connection first, so a migration error is never reported as a connection error.
+        async with engine.connect():
+            pass
+    except (OSError, DBAPIError) as exc:
+        sys.exit(connection_help(url, exc))
     async with engine.connect() as conn:
         await conn.run_sync(run)
         await conn.commit()
