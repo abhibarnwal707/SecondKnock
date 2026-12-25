@@ -5,6 +5,7 @@ The app never opens a .env file by itself. For local use run
 """
 from __future__ import annotations
 
+import re
 import sys
 from functools import lru_cache
 from pathlib import Path
@@ -65,6 +66,9 @@ def async_database_url(raw: str) -> tuple[URL, bool]:
     url = make_url(raw.strip())
     if url.get_backend_name() not in ("postgresql", "postgres"):
         raise ValueError("DATABASE_URL must be a postgresql:// URL")
+    if not re.fullmatch(r"[A-Za-z0-9._:-]*", url.host or ""):
+        # An unescaped "@" in the password puts part of the password into the host.
+        raise ValueError("DATABASE_URL has an invalid host")
     query = dict(url.query)
     sslmode = str(query.pop("sslmode", query.pop("ssl", "")))
     for unsupported in ("channel_binding", "pgbouncer", "supa"):
