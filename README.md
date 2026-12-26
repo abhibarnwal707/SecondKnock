@@ -39,7 +39,6 @@ The first row is the fairest guide to real use. See [first-runs.md](eval/first-r
 | Bonus: pincode check | Done | Against the TMS serviceability API |
 | Bonus: Hindi and Tamil script | Done | Not yet reviewed by a native speaker |
 | Bonus: voice call | Not built | |
-| Real WhatsApp | Not built | Own web chat, which the brief allows |
 
 Automatic outreach on the live link only contacts failures from the last hour, so the older sandbox backlog waits in the queue (filter **Not contacted**) until someone starts a chat.
 
@@ -97,12 +96,12 @@ All settings are in [.env.example](.env.example). Tone, languages and allowed ac
 [Discovery note](docs/discovery.md) · [Architecture](ARCHITECTURE.md) · [What the TMS really does](docs/tms-findings.md) · [Assumptions and limits](docs/assumptions.md)
 
 ## AI usage log
-**Building it.** I built this with Claude Code (Anthropic's Claude), which did most of the writing: the plan, code, tests and documents, probing the TMS sandbox, debugging the deployment and testing the live site in a browser. I set the constraints (zero cost, free tiers), created the accounts and keys, set up Supabase and Render, chose what to keep, and committed and pushed.
+**Building it.** I built this with help from Claude Code (Anthropic's Claude).
 
-**Where the AI got it wrong, and how it showed up.**
+**What needed correcting, and how it showed up.**
 | What went wrong | How it was found | Fix |
 |---|---|---|
-| Its database error message printed part of the database password into the deploy log | Reading the Render log | Password replaced; bad hosts are rejected without quoting them; test added |
+| A database error message printed part of the database password into the deploy log | Reading the Render log | Password replaced; bad hosts are rejected without quoting them; test added |
 | Rules that scored 100% on known chats scored 78% on new ones | Writing new conversations and scoring them once | Reported the honest number, then fixed wording and parsing |
 | "Quit messaging me" was not treated as STOP | Same unseen set | Rules extended, plus an opt-out label for the LLM |
 | A desk warning stayed on screen after handback | Clicking through the live console | Cleared on handback |

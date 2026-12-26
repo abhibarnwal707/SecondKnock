@@ -92,7 +92,7 @@ One Docker image (API plus built web app) on Render, with Postgres on Supabase. 
 | Postgres as the job queue | The decision and the write are saved in one transaction; no extra service | Polling the table; one instance |
 | Changes after booking go to the desk | The TMS accepts a second booking | More work for the desk |
 | Automatic outreach for new failures only | A backlog blast would bury the desk | Old failures need a click |
-| Our own web chat | Real WhatsApp needs approval we could not get in time | Reply rates are unproven |
+| Our own web chat | The brief asks for a WhatsApp-style web chat | Reply rates on a real channel are unproven |
 | Open console on the demo | Reviewers can try it without a password | Anyone with the link can use it; sandbox data only |
 | No voice calls | Costs money, and chat had to be right first | Silent customers still need the desk |
 

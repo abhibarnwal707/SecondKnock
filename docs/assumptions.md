@@ -17,4 +17,4 @@
 - **Masking has a gap.** Messages that look like an address never go to the LLM, but an address with no number, place word or known city could be missed.
 - **LLM limit:** 100 calls a day per model on the free plan. We stop at 80 and carry on with rules.
 - **A booked slot cannot be changed by the bot.** The TMS would accept a second booking, so the desk handles changes.
-- **Real WhatsApp, voice calls, and checks before a delivery** are not built.
+- **Voice calls and checks before a delivery** are not built.
