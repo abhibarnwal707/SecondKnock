@@ -70,4 +70,4 @@ The 300 supplied samples are not in this repo. To include them, put `sample_conv
 All settings are in [.env.example](.env.example). Tone, languages and allowed actions for each brand are in [config/brands.yaml](config/brands.yaml).
 
 ## Documents
-[Discovery note](docs/discovery.md) · [Architecture](docs/architecture.md) · [What the TMS really does](docs/tms-findings.md) · [Assumptions and limits](docs/assumptions.md) · [Walkthrough notes](docs/walkthrough.md)
+[Discovery note](docs/discovery.md) · [Architecture](docs/architecture.md) · [What the TMS really does](docs/tms-findings.md) · [Assumptions and limits](docs/assumptions.md)

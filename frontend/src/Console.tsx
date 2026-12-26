@@ -146,7 +146,7 @@ function Open({ d, update, back }: { d: Detail; update: (d: Detail) => void; bac
           <button className="btn lg:hidden" onClick={back}>Back</button>
           <div className="mr-auto min-w-0"><h2 className="truncate text-base font-semibold">{d.shipment.customer || "Customer"}</h2><p className="truncate text-xs text-muted">{LANGUAGE[d.language]}, {REASON[d.shipment.reason] ?? d.shipment.reason}{d.is_test ? ", test-hook chat" : ""}</p></div>
           <button className="btn xl:hidden" onClick={() => setSide(true)}>Order and timeline</button>
-          {d.paused ? <button className="btn" disabled={!!busy} onClick={() => run("back", "handback")}>Hand back to bot</button> : !d.opted_out && <button className="btn btn-main" disabled={!!busy} onClick={() => run("take", "takeover")}>Take over</button>}
+          {d.paused ? <button className="btn" disabled={!!busy} onClick={async () => { if (await run("back", "handback")) { setDraft(""); setWarn(""); } }}>Hand back to bot</button> : !d.opted_out && <button className="btn btn-main" disabled={!!busy} onClick={() => run("take", "takeover")}>Take over</button>}
         </header>
         <div className="space-y-2 px-4 pt-3 empty:hidden">
           {d.opted_out && <Note tone="bg-bad-pale text-bad">This customer opted out. Nothing can be sent to them.</Note>}
