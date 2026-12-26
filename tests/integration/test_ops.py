@@ -1,9 +1,10 @@
 import asyncio
+from datetime import timedelta
 
 import pytest
 from sqlalchemy import func, select
 
-from app import db
+from app import clock, db
 from app.models import Conversation, Shipment
 from app.tms import poller
 
@@ -98,6 +99,19 @@ async def test_metrics_empty_then_counted(desk):
     assert (m["contacted"], m["replied"], m["rescued"], m["resolved"]) == (2, 1, 1, 1)
     assert m["rescued_rate"] == 50.0 and m["median_from_contact"] == 600
     assert m["cost"]["per_rescue"] == round(4 * 0.115 * 1.18, 2)
+
+
+async def test_outreach_age_limit_leaves_the_backlog_alone(desk, monkeypatch):
+    desk.tms.count = 20
+    monkeypatch.setattr(desk.settings, "tms_api_key", desk.tms.make_tenant())
+    monkeypatch.setattr(desk.settings, "outreach_max_age_minutes", 60)
+    await poller.sync(await poller.demo_tenant())
+    async with db.session() as s:
+        ships = list(await s.scalars(select(Shipment).order_by(Shipment.id)))
+        for i, ship in enumerate(ships):
+            ship.attempted_at = clock.now() - timedelta(minutes=5 if i < 3 else 600)
+        await s.commit()
+    assert await poller.outreach(10) == 3
 
 
 async def test_sync_reads_everything_once_and_outreach_skips_opt_outs(desk):

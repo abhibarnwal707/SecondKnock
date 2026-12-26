@@ -45,8 +45,35 @@ flowchart LR
 | Test hooks | `app/api/eval.py` | The two `/api/eval` endpoints, behind `EVAL_HOOKS_ENABLED` |
 | Brand settings | `config/brands.yaml` | Tone, languages and allowed actions |
 
-## Data
-Postgres holds everything, including the job queue: tenants (TMS key encrypted), shipments, conversations, messages, events (the timeline), outbox (writes to the TMS) and opt-outs (keyed hash of the phone number).
+## Data model
+```mermaid
+erDiagram
+  tenants ||--o{ shipments : "one per TMS key"
+  shipments ||--o{ conversations : has
+  conversations ||--o{ messages : has
+  conversations ||--o{ outbox : queues
+  shipments ||--o{ events : "timeline, by AWB"
+  tenants ||--o{ opt_outs : has
+  conversations ||--o{ llm_calls : logs
+  shipments {
+    string ndr_id "unique per tenant"
+    string awb
+    string reason_code
+    string phone_hash "never the number"
+  }
+  conversations {
+    string state
+    string language
+    json proposal "awaiting a yes"
+    bool bot_paused
+  }
+  outbox {
+    string action
+    string idempotency_key "unique, never changes"
+    string status "pending, sending, unknown, confirmed, rejected"
+  }
+```
+Postgres holds everything, including the job queue. TMS keys are stored encrypted.
 
 ## Safety
 - Phone numbers, addresses, pincodes and emails are masked before any LLM call and in every log line.
@@ -56,6 +83,18 @@ Postgres holds everything, including the job queue: tenants (TMS key encrypted),
 
 ## Deployment
 One Docker image (API plus built web app) on Render, with Postgres on Supabase. Migrations run at start. CI runs lint, tests and the image build.
+
+## Trade-offs
+| Choice | Why | Cost |
+|---|---|---|
+| Fixed templates, not free AI text | A brand was once billed for a discount someone promised | Replies sound less personal |
+| Rules first, LLM second | Private, fast, almost free, and works if the AI is down | More work to cover new wording |
+| Postgres as the job queue | The decision and the write are saved in one transaction; no extra service | Polling the table; one instance |
+| Changes after booking go to the desk | The TMS accepts a second booking | More work for the desk |
+| Automatic outreach for new failures only | A backlog blast would bury the desk | Old failures need a click |
+| Our own web chat | Real WhatsApp needs approval we could not get in time | Reply rates are unproven |
+| Open console on the demo | Reviewers can try it without a password | Anyone with the link can use it; sandbox data only |
+| No voice calls | Costs money, and chat had to be right first | Silent customers still need the desk |
 
 ## Limits
 - **One instance, one process.** The rate limiter and chat locks are in memory. Running more needs them moved to Postgres.

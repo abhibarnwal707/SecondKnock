@@ -37,6 +37,7 @@ class Settings(BaseSettings):
 
     outreach_enabled: bool = False
     outreach_per_minute: int = 10
+    outreach_max_age_minutes: int = 0  # 0 = no limit; otherwise the older backlog is left for the desk
     reminder_after_minutes: float = 60
     handoff_after_minutes: float = 60
     outbox_max_attempts: int = 12

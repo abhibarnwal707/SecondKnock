@@ -21,6 +21,28 @@ An agent that chats with customers after a failed delivery, fixes the problem in
 
 The first row is the fairest guide to real use. See [first-runs.md](eval/first-runs.md) and the [full report](eval/report.md).
 
+## Test logins
+**None needed on the live link.** It opens on the desk as "Guest"; go to **Demo** to play a customer. With `OPEN_DESK=false` the console asks for any name plus `OPS_PASSWORD`. To call the test hooks, create your own TMS key with `POST /v1/sandbox/tenants` on the sandbox.
+
+## Feature status
+| Requirement | Status | Notes |
+|---|---|---|
+| M1 Discovery note | Done | [docs/discovery.md](docs/discovery.md), 2 pages |
+| M2 TMS integration | Done | Retries, backoff, rate limit, pagination, one key per write |
+| M3 Conversation agent | Done | Four languages, confirmation, one reminder, polite close. About 88% on unseen chats |
+| M4 Write-back and timeline | Done | Re-attempt, address, online payment, return, opt-out |
+| M5 Ops console | Done | Filters, chat, takeover, contacted, resolved, rescued %, time to resolve |
+| M6 Safety | Done | Masked prompts and logs, fixed templates, STOP. Unusual address wording could slip past masking |
+| Test hooks | Done | On the live link |
+| G1 Eval and cost | Done | [eval/report.md](eval/report.md). The 300 samples are not published here |
+| G2 Per-brand config | Done | Tone, languages, actions. The brands listed are examples |
+| Bonus: pincode check | Done | Against the TMS serviceability API |
+| Bonus: Hindi and Tamil script | Done | Not yet reviewed by a native speaker |
+| Bonus: voice call | Not built | |
+| Real WhatsApp | Not built | Own web chat, which the brief allows |
+
+Automatic outreach on the live link only contacts failures from the last hour, so the older sandbox backlog waits in the queue (filter **Not contacted**) until someone starts a chat.
+
 ## Run it locally
 You need Docker.
 ```
@@ -67,8 +89,24 @@ The 300 supplied samples are not in this repo. To include them, put `sample_conv
 | `TMS_API_KEY` | From `POST /v1/sandbox/tenants` |
 | `GROQ_API_KEY` | Optional. Without it the app uses rules only |
 | `OUTREACH_ENABLED` | `false` by default. `true` messages customers automatically |
+| `OUTREACH_MAX_AGE_MINUTES` | Skips failures older than this, so a backlog is not blasted. The demo uses 60 |
 
 All settings are in [.env.example](.env.example). Tone, languages and allowed actions for each brand are in [config/brands.yaml](config/brands.yaml).
 
 ## Documents
-[Discovery note](docs/discovery.md) · [Architecture](architecture.md) · [What the TMS really does](docs/tms-findings.md) · [Assumptions and limits](docs/assumptions.md)
+[Discovery note](docs/discovery.md) · [Architecture](ARCHITECTURE.md) · [What the TMS really does](docs/tms-findings.md) · [Assumptions and limits](docs/assumptions.md)
+
+## AI usage log
+**Building it.** I built this with Claude Code (Anthropic's Claude), which did most of the writing: the plan, code, tests and documents, probing the TMS sandbox, debugging the deployment and testing the live site in a browser. I set the constraints (zero cost, free tiers), created the accounts and keys, set up Supabase and Render, chose what to keep, and committed and pushed.
+
+**Where the AI got it wrong, and how it showed up.**
+| What went wrong | How it was found | Fix |
+|---|---|---|
+| Its database error message printed part of the database password into the deploy log | Reading the Render log | Password replaced; bad hosts are rejected without quoting them; test added |
+| Rules that scored 100% on known chats scored 78% on new ones | Writing new conversations and scoring them once | Reported the honest number, then fixed wording and parsing |
+| "Quit messaging me" was not treated as STOP | Same unseen set | Rules extended, plus an opt-out label for the LLM |
+| A desk warning stayed on screen after handback | Clicking through the live console | Cleared on handback |
+
+**AI inside the product.** A model (Groq `gpt-oss-120b`) only labels what a customer means, on masked text, when the rules are unsure. It never writes a reply or decides an action.
+
+**Where AI is deliberately not used.** Replies are fixed templates. Dates, pincodes, STOP and every TMS write are plain code.

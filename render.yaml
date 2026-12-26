@@ -20,6 +20,10 @@ services:
         sync: false
       - key: OPEN_DESK # no sign-in, so reviewers can try the console
         value: "true"
+      - key: OUTREACH_ENABLED # contact new failures automatically
+        value: "true"
+      - key: OUTREACH_MAX_AGE_MINUTES # but never the old backlog
+        value: "60"
       - key: EVAL_HOOKS_ENABLED
         value: "true"
       - key: WEBHOOK_SECRET # lets the app ask the TMS to call it when a delivery fails

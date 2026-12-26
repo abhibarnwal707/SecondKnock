@@ -4,8 +4,9 @@ from __future__ import annotations
 import asyncio
 import logging
 import os
+from datetime import timedelta
 
-from sqlalchemy import exists, func, select
+from sqlalchemy import exists, func, select, true
 
 from app import clock, db
 from app.config import get_settings
@@ -80,10 +81,11 @@ async def outreach(limit: int) -> int:
     tenant = await demo_tenant()
     if tenant is None:
         return 0
-    started = 0
+    started, max_age = 0, get_settings().outreach_max_age_minutes
+    recent = Shipment.attempted_at >= clock.now() - timedelta(minutes=max_age) if max_age else true()
     async with db.session() as s:
         ids = list(await s.scalars(select(Shipment.id).where(
-            Shipment.tenant_id == tenant.id, Shipment.source == "tms",
+            Shipment.tenant_id == tenant.id, Shipment.source == "tms", recent,
             ~exists().where(Conversation.shipment_id == Shipment.id),
             ~exists().where(OptOut.tenant_id == Shipment.tenant_id, OptOut.phone_hash == Shipment.phone_hash, OptOut.scope_awb.in_(["", Shipment.awb])),
         ).order_by(Shipment.attempted_at.desc().nulls_last()).limit(limit)))
