@@ -42,9 +42,10 @@ const PAGES = [["/", "Queue"], ["/metrics", "Results"], ["/demo", "Demo"]];
 
 function Desk() {
   const [name, setName] = useState<string | null | undefined>(undefined);
+  const [open, setOpen] = useState(false);
   const [path, setPath] = useState(location.pathname);
   const [selected, setSelected] = useState<string | null>(new URLSearchParams(location.search).get("chat"));
-  useEffect(() => { api<{ name: string }>("/api/ops/me").then((r) => setName(r.name)).catch(() => setName(null)); }, []);
+  useEffect(() => { api<{ name: string; open: boolean }>("/api/ops/me").then((r) => { setName(r.name); setOpen(r.open); }).catch(() => setName(null)); }, []);
   useEffect(() => { const f = () => { setPath(location.pathname); setSelected(new URLSearchParams(location.search).get("chat")); }; addEventListener("popstate", f); return () => removeEventListener("popstate", f); }, []);
   const go = (to: string) => { history.pushState(null, "", to); setPath(to.split("?")[0]); };
   const select = (id: string | null) => { setSelected(id); go(id ? `/?chat=${id}` : "/"); };
@@ -57,7 +58,7 @@ function Desk() {
         <nav className="flex h-full gap-3" aria-label="Main">{PAGES.map(([to, label]) => <a key={to} href={to} aria-current={path === to ? "page" : undefined} onClick={(e) => { if (!e.metaKey && !e.ctrlKey) { e.preventDefault(); if (to === "/") setSelected(null); go(to); } }} className={`flex items-center border-b-2 px-1 ${path === to ? "border-accent font-medium" : "border-transparent text-muted hover:text-ink"}`}>{label}</a>)}</nav>
         <span className="ml-auto"><SyncState /></span>
         <span className="hidden text-[13px] sm:inline">{name}</span>
-        <button className="text-[13px] text-muted underline hover:text-ink" onClick={async () => { await post("/api/ops/logout").catch(() => {}); setName(null); }}>Sign out</button>
+        {!open && <button className="text-[13px] text-muted underline hover:text-ink" onClick={async () => { await post("/api/ops/logout").catch(() => {}); setName(null); }}>Sign out</button>}
       </header>
       <main className="min-h-0 flex-1 overflow-hidden border-line bg-sheet max-md:border-t md:mx-2 md:mb-2 md:rounded-2xl md:border">
         {path === "/metrics" ? <MetricsPage /> : path === "/demo" ? <Demo /> : <Console selected={selected} select={select} />}

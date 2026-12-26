@@ -58,6 +58,7 @@ class Settings(BaseSettings):
     message_tax_rate: float = 0.18
     usd_inr: float = 90.0  # [ASSUME] used only to show LLM list price in rupees
     demo_enabled: bool = True
+    open_desk: bool = False  # no sign-in: only for a demo with sandbox data
     secure_cookies: bool = True
 
 

@@ -81,19 +81,30 @@ async def login(body: Login, response: Response) -> dict:
         _failures.append(now)
         raise HTTPException(401, "That password is not right")
     name = " ".join(body.name.split())
-    response.set_cookie(COOKIE, sign_session(name), httponly=True, samesite="strict", secure=s.secure_cookies, max_age=12 * 3600, path="/")
+    _start_session(response, name)
     return {"name": name}
+
+
+def _start_session(response: Response, name: str) -> None:
+    response.set_cookie(COOKIE, sign_session(name), httponly=True, samesite="strict", secure=get_settings().secure_cookies, max_age=12 * 3600, path="/")
+
+
+@public.get("/me")
+async def me(response: Response, desk: str | None = Cookie(None)) -> dict:
+    """Who is signed in. With OPEN_DESK on, a visitor is let in as Guest without a password."""
+    name, is_open = read_session(desk), get_settings().open_desk
+    if not name:
+        if not is_open:
+            raise HTTPException(401, "Please sign in")
+        name = "Guest"
+        _start_session(response, name)
+    return {"name": name, "open": is_open}
 
 
 @public.post("/logout")
 async def logout(response: Response) -> dict:
     response.delete_cookie(COOKIE, path="/")
     return {"ok": True}
-
-
-@router.get("/me")
-async def me(name: str = Depends(operator)) -> dict:
-    return {"name": name}
 
 
 def _status(conv: Conversation | None) -> str:

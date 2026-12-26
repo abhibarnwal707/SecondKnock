@@ -18,6 +18,8 @@ services:
         sync: false
       - key: GROQ_API_KEY
         sync: false
+      - key: OPEN_DESK # no sign-in, so reviewers can try the console
+        value: "true"
       - key: EVAL_HOOKS_ENABLED
         value: "true"
       - key: WEBHOOK_SECRET # lets the app ask the TMS to call it when a delivery fails

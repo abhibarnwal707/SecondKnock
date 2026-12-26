@@ -2,7 +2,7 @@
 
 An agent that chats with customers after a failed delivery, fixes the problem in their language, and writes one result to Dellivery's transport system (TMS).
 
-**Live:** https://secondknock-25hk.onrender.com (free hosting, so the first visit after a quiet spell can take a minute)
+**Live:** https://secondknock-25hk.onrender.com. No sign-in needed: it opens on the desk, and **Demo** lets you play the customer. All data is from the TMS sandbox. It runs on free hosting, so the first visit after a quiet spell can take a minute.
 
 - Chats in English, Hinglish, Hindi and Tamil, in the customer's own script
 - Books a new slot, corrects an address with a pincode check, switches to online payment, or confirms a return
@@ -26,7 +26,7 @@ You need Docker.
 ```
 docker compose up --build
 ```
-Open http://localhost:8000 and sign in with any name and the password `localdesk`. The **Demo** page creates a failed delivery and shows the customer's chat beside the ops view. This uses a fake TMS that fails at random and loses some replies, so you need no keys.
+Open http://localhost:8000. No sign-in is needed. The **Demo** page creates a failed delivery and shows the customer's chat beside the ops view. This uses a fake TMS that fails at random and loses some replies, so you need no keys.
 
 | Page | For |
 |---|---|
@@ -63,6 +63,7 @@ The 300 supplied samples are not in this repo. To include them, put `sample_conv
 | `DATABASE_URL` | Required. Use a password with only letters and numbers |
 | `APP_SECRET` | Required. Render generates it. Changing it breaks stored opt-outs |
 | `OPS_PASSWORD` | Required. Console sign-in |
+| `OPEN_DESK` | `true` skips the sign-in, so anyone with the link can use the console. Set for this demo in `render.yaml`. Keep `false` with real customers |
 | `TMS_API_KEY` | From `POST /v1/sandbox/tenants` |
 | `GROQ_API_KEY` | Optional. Without it the app uses rules only |
 | `OUTREACH_ENABLED` | `false` by default. `true` messages customers automatically |
@@ -70,4 +71,4 @@ The 300 supplied samples are not in this repo. To include them, put `sample_conv
 All settings are in [.env.example](.env.example). Tone, languages and allowed actions for each brand are in [config/brands.yaml](config/brands.yaml).
 
 ## Documents
-[Discovery note](docs/discovery.md) · [Architecture](docs/architecture.md) · [What the TMS really does](docs/tms-findings.md) · [Assumptions and limits](docs/assumptions.md)
+[Discovery note](docs/discovery.md) · [Architecture](architecture.md) · [What the TMS really does](docs/tms-findings.md) · [Assumptions and limits](docs/assumptions.md)

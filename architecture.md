@@ -33,6 +33,30 @@ flowchart LR
 | "Yes" arrives twice, or in two chats | One lock per chat, plus a database rule: one live booking per parcel |
 | A return is requested after a booking | A second database rule allows a booking or a return, not both. The desk takes over |
 
+## Code map
+| Part | Where | What it does |
+|---|---|---|
+| TMS client | `app/tms/client.py`, `limiter.py` | Retries with backoff, 429 handling, 28 calls a minute per key |
+| Intake | `app/tms/poller.py`, `app/api/webhooks.py` | Reads every page of failures; a webhook is only a hint |
+| Agent | `app/agent/` | Language, intent, dates, address and pincode, state machine, masking, templates |
+| Write-back | `app/tms/outbox.py` | One stored key per action; reads the shipment back when a reply is lost |
+| Reminders | `app/services/reminders.py` | One reminder, then the desk |
+| Console and chat | `app/api/ops.py`, `chat.py`, `frontend/src/` | Queue, filters, takeover, timeline, metrics, customer chat |
+| Test hooks | `app/api/eval.py` | The two `/api/eval` endpoints, behind `EVAL_HOOKS_ENABLED` |
+| Brand settings | `config/brands.yaml` | Tone, languages and allowed actions |
+
+## Data
+Postgres holds everything, including the job queue: tenants (TMS key encrypted), shipments, conversations, messages, events (the timeline), outbox (writes to the TMS) and opt-outs (keyed hash of the phone number).
+
+## Safety
+- Phone numbers, addresses, pincodes and emails are masked before any LLM call and in every log line.
+- Bot replies are fixed templates, so it cannot offer a refund or discount. A desk message that sounds like a promise needs a second confirmation.
+- STOP is checked before anything else and blocks all later messages.
+- The console can require a password. The public demo runs with `OPEN_DESK=true`, which skips it; it holds sandbox data only.
+
+## Deployment
+One Docker image (API plus built web app) on Render, with Postgres on Supabase. Migrations run at start. CI runs lint, tests and the image build.
+
 ## Limits
 - **One instance, one process.** The rate limiter and chat locks are in memory. Running more needs them moved to Postgres.
 - **Free hosting.** The app sleeps after 15 idle minutes unless something visits it. Polling and reminders pause while it sleeps; saved work resumes when it wakes.

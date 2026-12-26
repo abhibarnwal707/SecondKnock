@@ -20,6 +20,7 @@ services:
       DATABASE_URL: postgresql://ndr:ndr@db:5432/ndr
       APP_SECRET: local-development-secret
       OPS_PASSWORD: localdesk
+      OPEN_DESK: "true"
       SECURE_COOKIES: "false"
       TMS_BASE_URL: http://tms:9000
       TMS_API_KEY: local-demo

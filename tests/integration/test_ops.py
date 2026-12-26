@@ -30,6 +30,13 @@ async def test_needs_a_password(stack):
     assert (await stack.api.get("/api/ops/me")).status_code == 401
 
 
+async def test_open_desk_needs_no_password(stack, monkeypatch):
+    monkeypatch.setattr(stack.settings, "open_desk", True)
+    assert (await stack.api.get("/api/ops/queue")).status_code == 401  # until the page has asked who it is
+    assert (await stack.api.get("/api/ops/me")).json() == {"name": "Guest", "open": True}
+    assert (await stack.api.get("/api/ops/queue")).status_code == 200
+
+
 async def test_customer_chat_and_live_queue(desk):
     conv_id, token = await open_demo(desk)
     page = (await desk.api.get(f"/api/chat/{token}")).json()
